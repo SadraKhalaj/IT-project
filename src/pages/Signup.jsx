@@ -1,11 +1,39 @@
-import React from 'react'
+import React, { useState } from 'react'
 import Input from '../components/Input';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { SignupUserAPI } from '../services/userAPIService';
 
 function Signup() {
-  const handleSubmit = (e) => {
+  const navigate = useNavigate();
+
+   const [fullName,setFullName] = useState([])
+    const [email,setEmail] = useState([])
+    const [password,setPassword] = useState([])
+    const [confirmPassword,setConfirmPassword] = useState([])
+
+    const [error,setError] = useState("")
+    const [loading,setLoading] = useState(false)
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+    const newUser = {
+      fullName,
+      email,
+      password
+    }
+    try {
+      setLoading(true)
+      const result = await SignupUserAPI(newUser)
+      console.log("user created:",result)
+      navigate("/")
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setLoading(false)
+    }
   };
+
 
   return (
     <div className="w-full min-h-screen flex items-center justify-center bg-gray-100 px-4">
@@ -23,6 +51,8 @@ function Signup() {
             type="text"
             name="fullName"
             placeholder="نام و نام خانوادگی"
+            value={fullName}
+            onChange={(e)=> setFullName(e.target.value)}
             className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-right"
           />
         </div>
@@ -31,6 +61,8 @@ function Signup() {
           <Input
             type="email"
             name="email"
+            value={email}
+            onChange={(e)=> setEmail(e.target.value)}
             placeholder="ایمیل"
             className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-right"
           />
@@ -40,6 +72,8 @@ function Signup() {
           <Input
             type="password"
             name="password"
+            value={password}
+            onChange={(e)=> setPassword(e.target.value)}
             placeholder="رمز عبور"
             className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-right"
           />
@@ -49,17 +83,22 @@ function Signup() {
           <Input
             type="password"
             name="confirmPassword"
+            value={confirmPassword}
+            onChange={(e)=> setConfirmPassword(e.target.value)}
             placeholder="تکرار رمز عبور"
             className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-right"
           />
         </div>
 
-        <button
+        <Input
           type="submit"
           className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-all font-medium"
-        >
-          ثبت‌نام
-        </button>
+          placeholder="ثبت‌نام"
+          value={loading ? "در حال ارسال..." : "تایید"}
+        />
+          
+            {error && <p className="text-red-500 text-center mt-2">{error}</p>}
+        
 
         <p className="text-sm text-gray-500 mt-4 text-center">
           قبلاً ثبت‌نام کرده‌اید؟
